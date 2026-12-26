@@ -45,7 +45,6 @@ public class BookingService {
     o.name = register ? r.name().trim() : null; o.email = email; o.sentAt = System.currentTimeMillis();
     otps.put(r.phone(), o);
     if (o.code == null) return Map.of("message", "OTP sent");
-    System.out.println("OTP for " + r.phone() + ": " + o.code);
     return showOtp ? Map.of("message", "OTP sent", "demoOtp", o.code) : Map.of("message", "OTP sent");
   }
 
