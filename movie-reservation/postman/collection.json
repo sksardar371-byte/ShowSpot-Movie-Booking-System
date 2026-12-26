@@ -1,0 +1,303 @@
+{
+ "info": {
+  "name": "Movie Reservation",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "01 Register: send OTP (200)",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:8080/api/auth/otp",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"Rahul\", \"email\": \"rahul@test.com\", \"phone\": \"9876543210\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.collectionVariables.set('otp', pm.response.json().demoOtp);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "01a Wrong OTP (401)",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:8080/api/auth/verify",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"phone\": \"9876543210\", \"otp\": \"000000\"}"
+    }
+   }
+  },
+  {
+   "name": "01b Verify OTP (200)",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:8080/api/auth/verify",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"phone\": \"9876543210\", \"otp\": \"{{otp}}\"}"
+    }
+   }
+  },
+  {
+   "name": "02 Movies (200)",
+   "request": {
+    "method": "GET",
+    "url": "http://localhost:8080/api/movies",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ]
+   }
+  },
+  {
+   "name": "03 Available seats (200)",
+   "request": {
+    "method": "GET",
+    "url": "http://localhost:8080/api/movies/1/seats/available",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ]
+   }
+  },
+  {
+   "name": "03b Seat layout (200)",
+   "request": {
+    "method": "GET",
+    "url": "http://localhost:8080/api/movies/1/seats",
+    "header": []
+   }
+  },
+  {
+   "name": "04 Book 4 seats (201, total 510)",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:8080/api/bookings",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Idempotency-Key",
+      "value": "key-1"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"userId\": 1, \"movieId\": 1, \"seats\": [\"A1\", \"A2\", \"A3\", \"A4\"]}"
+    }
+   }
+  },
+  {
+   "name": "05 Same request again (200, same ID)",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:8080/api/bookings",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Idempotency-Key",
+      "value": "key-1"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"userId\": 1, \"movieId\": 1, \"seats\": [\"A1\", \"A2\", \"A3\", \"A4\"]}"
+    }
+   }
+  },
+  {
+   "name": "06 Seat taken (409)",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:8080/api/bookings",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Idempotency-Key",
+      "value": "key-2"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"userId\": 1, \"movieId\": 1, \"seats\": [\"A1\"]}"
+    }
+   }
+  },
+  {
+   "name": "07 Seven seats (400)",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:8080/api/bookings",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Idempotency-Key",
+      "value": "key-3"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"userId\": 1, \"movieId\": 1, \"seats\": [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\"]}"
+    }
+   }
+  },
+  {
+   "name": "08 Started movie (409)",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:8080/api/bookings",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Idempotency-Key",
+      "value": "key-4"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"userId\": 1, \"movieId\": 3, \"seats\": [\"A1\"]}"
+    }
+   }
+  },
+  {
+   "name": "09 Get booking (200)",
+   "request": {
+    "method": "GET",
+    "url": "http://localhost:8080/api/bookings/BK1001",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ]
+   }
+  },
+  {
+   "name": "10 Invalid ID (400)",
+   "request": {
+    "method": "GET",
+    "url": "http://localhost:8080/api/bookings/abc",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ]
+   }
+  },
+  {
+   "name": "11 Unknown ID (404)",
+   "request": {
+    "method": "GET",
+    "url": "http://localhost:8080/api/bookings/BK9999",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ]
+   }
+  },
+  {
+   "name": "12 User history (200)",
+   "request": {
+    "method": "GET",
+    "url": "http://localhost:8080/api/users/1/bookings",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ]
+   }
+  },
+  {
+   "name": "13 Cancel (200)",
+   "request": {
+    "method": "PATCH",
+    "url": "http://localhost:8080/api/bookings/BK1001/cancel",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ]
+   }
+  },
+  {
+   "name": "14 Cancel again (409)",
+   "request": {
+    "method": "PATCH",
+    "url": "http://localhost:8080/api/bookings/BK1001/cancel",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ]
+   }
+  },
+  {
+   "name": "15 Logout (200)",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:8080/api/auth/logout",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  }
+ ]
+}
